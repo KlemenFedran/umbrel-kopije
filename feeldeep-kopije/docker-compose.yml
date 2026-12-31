@@ -1,0 +1,42 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: feeldeep-kopije_web_1
+      APP_PORT: 8080
+
+  web:
+    image: python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    command: ["python3", "-I", "-u", "/app/web.py"]
+    environment:
+      TZ: "CET-1CEST,M3.5.0,M10.5.0/3"
+    volumes:
+      - ${APP_DATA_DIR}/app:/app:ro
+      - ${APP_DATA_DIR}/data/config:/config
+      - ${APP_DATA_DIR}/data/state:/state
+
+  worker:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    entrypoint: ["/bin/sh", "/app/worker.sh"]
+    environment:
+      TZ: "CET-1CEST,M3.5.0,M10.5.0/3"
+      BACKUP_AT: "0330"
+      KEEP_DAYS: "90"
+      CHECK_TABLES: "members adv_adventures"
+    volumes:
+      - ${APP_DATA_DIR}/app:/app:ro
+      - ${APP_DATA_DIR}/data/config:/config:ro
+      - ${APP_DATA_DIR}/data/state:/state
+      # Ce mape ni, naj se namestitev ustavi in ne ustvari prazne.
+      - type: bind
+        source: "${UMBREL_ROOT}/home/FeelDeep Arhiv"
+        target: /backups
+        bind:
+          create_host_path: false
