@@ -3,7 +3,7 @@ id: feeldeep-kopije
 name: Kopije baze
 tagline: Dnevna preverjena kopija baze
 category: files
-version: "1.0.0"
+version: "1.0.1"
 port: 4873
 description: >-
   Vsak dan naredi kopijo Postgres baze, preveri, da je berljiva, in jo shrani v mapo na Umbrelu.
@@ -13,7 +13,7 @@ website: https://umbrel.com
 repo: ""
 support: https://umbrel.com
 gallery: []
-releaseNotes: ""
+releaseNotes: "Polje za geslo brskalnik ne izpolnjuje več sam. Po vnosu vidiš število znakov."
 dependencies: []
 path: ""
 defaultUsername: ""

@@ -15,7 +15,7 @@ services:
     environment:
       TZ: "CET-1CEST,M3.5.0,M10.5.0/3"
     volumes:
-      - ${APP_DATA_DIR}/app:/app:ro
+      - ${APP_DATA_DIR}/hooks/kopije:/app:ro
       - ${APP_DATA_DIR}/data/config:/config
       - ${APP_DATA_DIR}/data/state:/state
 
@@ -31,7 +31,7 @@ services:
       KEEP_DAYS: "90"
       CHECK_TABLES: "members adv_adventures"
     volumes:
-      - ${APP_DATA_DIR}/app:/app:ro
+      - ${APP_DATA_DIR}/hooks/kopije:/app:ro
       - ${APP_DATA_DIR}/data/config:/config:ro
       - ${APP_DATA_DIR}/data/state:/state
       # Ce mape ni, naj se namestitev ustavi in ne ustvari prazne.

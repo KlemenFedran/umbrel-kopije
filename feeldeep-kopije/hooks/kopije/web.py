@@ -72,20 +72,23 @@ def page(msg=""):
     if ready:
         off = " disabled" if running else ""
         button = f'<form method="post" action="/kopija">{token}<button{off}>Naredi kopijo zdaj</button></form>'
+    saved = ""
+    if ready and number("password_length"):
+        saved = f"<p>Shranjeno geslo ima {number('password_length')} znakov. Primerjaj s tistim v upravljalniku gesel.</p>"
     refresh = '<meta http-equiv="refresh" content="4;url=/">' if running else ""
     return f"""<!doctype html><html lang="sl"><head><meta charset="utf-8">{refresh}
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Kopije baze</title><style>
 :root{{color-scheme:light dark}}body{{font:17px/1.5 system-ui;max-width:34rem;margin:0 auto;padding:1.5rem}}
 button{{font:inherit;width:100%;padding:.9rem;border:0;border-radius:.7rem;background:#0b63ce;color:#fff}}
 button:disabled{{opacity:.5}}input{{font:inherit;width:100%;box-sizing:border-box;padding:.7rem;margin:.2rem 0 1rem}}
-.good{{color:#1a8f4a}}.bad{{color:#d0342c}}details{{margin-top:2rem}}p{{overflow-wrap:anywhere}}</style></head><body>
+.skrito{{-webkit-text-security:disc}}.good{{color:#1a8f4a}}.bad{{color:#d0342c}}details{{margin-top:2rem}}p{{overflow-wrap:anywhere}}</style></head><body>
 <h1>Kopije baze</h1>{f'<p><b>{e(msg)}</b></p>' if msg else ''}
 <p class="{cls}">{e(status)}</p>{last}{button}
 <p>Samodejna kopija se naredi vsak dan po 3.30.</p>
 <details{'' if ready else ' open'}><summary>Naslov in geslo baze</summary>
 <form method="post" action="/nastavitve" autocomplete="off">{token}
-<p><label>Naslov Session pooler<input name="uri" required placeholder="postgresql://..."></label>
-<label>Geslo baze<input name="password" type="password" required autocomplete="new-password"></label></p>
+{saved}<p><label>Naslov Session pooler<input name="uri" required placeholder="postgresql://..."></label>
+<label>Geslo baze<input name="db_kljuc" class="skrito" type="text" required autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label></p>
 <button>Shrani in naredi prvo kopijo</button></form></details></body></html>"""
 
 
@@ -119,11 +122,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(page("Stran je potekla. Poskusi znova."), 403)
         if self.path == "/nastavitve":
             uri, problem = clean_uri(field("uri"))
-            password = field("password").strip()
+            password = field("db_kljuc").strip()
             if problem or not password:
                 return self.reply(page(problem or "Geslo manjka."), 400)
+            if "://" in password or password.upper().startswith("[YOUR"):
+                return self.reply(page("V polju za geslo ni geslo, ampak naslov ali njegov del."), 400)
             write(CONFIG, "uri", uri)
             write(CONFIG, "password", password)
+            write(STATE, "password_length", str(len(password)))
         elif self.path != "/kopija":
             return self.reply("Ni strani.", 404)
         write(STATE, "request", "1")

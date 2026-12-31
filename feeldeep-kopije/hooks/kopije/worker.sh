@@ -56,8 +56,17 @@ trap 'exit 0' TERM INT
 say "pripravljen"
 while :; do
   date +%s > "$STATE/heartbeat"
-  if [ -e "$STATE/request" ]; then rm -f "$STATE/request"; backup rocno; fi
-  today=$(date +%Y-%m-%d); now=$(date +%s)
+  today=$(date +%Y-%m-%d)
+  if [ -e "$STATE/request" ]; then
+    rm -f "$STATE/request"
+    [ "$(get try_day)" = "$today" ] || { put try_day "$today"; put tries 0; }
+    # Rocna kopija po uri za samodejno velja tudi kot dnevna; po napaki samodejna pocaka.
+    if backup rocno; then
+      [ "$(date +%H%M)" -lt "$BACKUP_AT" ] || put auto_day "$today"
+    fi
+    put next_try $(($(date +%s) + RETRY_AFTER))
+  fi
+  now=$(date +%s)
   if [ -s "$CONFIG/uri" ] && [ -s "$CONFIG/password" ] &&
      [ "$(date +%H%M)" -ge "$BACKUP_AT" ] && [ "$(get auto_day)" != "$today" ]; then
     [ "$(get try_day)" = "$today" ] || { put try_day "$today"; put tries 0; put next_try 0; }
